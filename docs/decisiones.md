@@ -218,3 +218,9 @@ timestamp: 2026-10-28
 - **Por qué:** el tutorial del Sprint 2 propone JWT como mejora opcional (apartado 2.10); su objetivo, que solo un usuario con sesión use las rutas protegidas, ya se cumple con la sesión en el servidor, que además se puede invalidar al salir (un JWT sigue siendo válido hasta que caduca). No abrir la sesión desde el enlace evita que quien tenga acceso al correo, o a un enlace reenviado, entre en la cuenta sin conocer la contraseña; el enlace sigue siendo de un solo uso (D-16).
 - **Estado:** vigente. Revisión del Sprint 2 contra el tutorial (apartados 2.1 a 2.10) hecha el 2026-11-17.
 
+
+## D-36 Cabeceras de seguridad propias, sin helmet, y Referrer-Policy compatible con One Tap
+
+- **Qué se decidió:** el servidor deja de anunciar Express (`X-Powered-By` desactivado) y todas las respuestas llevan `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin`, puestas con un middleware de tres líneas en `servidor/api.js` y comprobadas en `spec/api.test.js`. Lo propuso Ana (anitathecheetah) en la issue #51 y el PR #52.
+- **Por qué:** son cabeceras baratas que cierran el *clickjacking* y el *MIME sniffing* sin cambiar nada de la aplicación. No se añade `helmet` porque para tres cabeceras no compensa otra dependencia. En la revisión se cambió `Referrer-Policy: same-origin`, la propuesta inicial, por `strict-origin-when-cross-origin`: con `same-origin` el navegador no envía el origen a `accounts.google.com`, y Google recomienda la otra para Sign in with Google / One Tap (D-34). Esa política solo envía el origen, nunca la ruta.
+- **Estado:** vigente. Una `Content-Security-Policy` queda pendiente: la pantalla de acceso carga el script de Google y habría que probar bien qué orígenes permitir.
