@@ -236,7 +236,10 @@ function Sistema(cad, opciones = {}) {
     }
     const correcta = await verificarContrasena(password, usuario ? usuario.hash : this._hashFalso);
     if (!usuario || !correcta) {
-      throw new ErrorNegocio("CREDENCIALES_INVALIDAS", "Email o contraseña incorrectos");
+      throw new ErrorNegocio(
+        "CREDENCIALES_INVALIDAS",
+        "Email o contraseña incorrectos. Si no recuerdas si tienes cuenta, regístrate con ese email: si ya está en uso, te lo diremos.",
+      );
     }
     if (!usuario.confirmada) {
       throw new ErrorNegocio("CUENTA_PENDIENTE", "Tu cuenta está pendiente de confirmar");

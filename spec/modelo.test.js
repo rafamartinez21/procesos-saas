@@ -95,6 +95,13 @@ test("[error] contraseña incorrecta y usuario inexistente dan el mismo error", 
   await sistema.confirmarUsuario("pepe@test.es");
   await esperarError(sistema.iniciarSesion({ email: "pepe@test.es", password: "otraClave99" }), "CREDENCIALES_INVALIDAS");
   await esperarError(sistema.iniciarSesion({ email: "nadie@test.es", password: CLAVE }), "CREDENCIALES_INVALIDAS");
+  // El mensaje es el mismo exista o no la cuenta (D-15), pero orienta a quien no recuerda si se registró (#55)
+  const mensajes = await Promise.all([
+    sistema.iniciarSesion({ email: "nadie@test.es", password: CLAVE }).catch((e) => e.message),
+    sistema.iniciarSesion({ email: "pepe@test.es", password: "otraClave99" }).catch((e) => e.message),
+  ]);
+  assert.equal(mensajes[0], mensajes[1]);
+  assert.match(mensajes[0], /regístrate con ese email/);
 });
 
 test("[error] una cuenta pendiente con contraseña incorrecta no revela que está pendiente", async () => {
