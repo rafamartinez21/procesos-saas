@@ -112,4 +112,18 @@ Igual que en el Sprint 2:
 
 ## Retrospectiva
 
-Se completa al cerrar el sprint.
+Cierre del sprint: 07/12/2026.
+
+- **Qué funcionó:**
+  - las reglas nuevas (críticos, apoyo, tiempo por turno, emparejamiento por ELO) entraron en la capa de lógica con el azar y el reloj inyectados (D-31), así que se probaron con pruebas unitarias deterministas antes de tocar la interfaz;
+  - la acción de la retrospectiva anterior sobre la CI se cumplió: los pull requests del sprint se integraron con la comprobación en verde;
+  - el repositorio recibió aportaciones de compañeros (el arreglo de la racha del #49, las cabeceras de seguridad del #52 y la issue #55) y cada una se contestó y quedó registrada en el bundle (D-36 y la revisión de D-15).
+- **Qué mejorar:**
+  - el tablero de Donetonic no se actualizó durante el sprint: las estimaciones en horas están en este documento, pero no se registraron las horas reales;
+  - el hito 12 se añadió a mitad de sprint al probar el hito 11; tenía sentido, pero no se replanificó en el tablero;
+  - los pull requests de documentación #53 y #54 se integraron el mismo día, sin dejarlos 48 horas abiertos para que pudiera revisarlos un compañero;
+  - el modo cine (pantalla completa) no se pudo comprobar en el navegador de pruebas.
+- **Acciones para el siguiente sprint:**
+  - cargar los PBI en Donetonic al planificar y apuntar las horas reales al cerrar cada uno;
+  - dejar abiertos 48 horas, con la etiqueta `se-busca-revisión`, todos los pull requests que no sean urgentes.
+- **Cifras:** 12 de 12 PBI hechos (RF-26 a RF-37); 18 pull requests integrados durante el sprint (#34 a #47, #49 y #52 a #54) y el #56 abierto en revisión; 331 pruebas; etiquetas `hito-9` a `hito-12`.
