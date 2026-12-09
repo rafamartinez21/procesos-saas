@@ -119,6 +119,8 @@ test("[error] un usuario eliminado no puede volver a iniciar sesión", async () 
 test("[error] un usuario sin contraseña (por ejemplo, de OAuth) no entra por el login local", async () => {
   await cad.insertarUsuario({ email: "google@test.es", nombre: "G", rol: "usuario", confirmada: true });
   await esperarError(sistema.iniciarSesion({ email: "google@test.es", password: CLAVE }), "CREDENCIALES_INVALIDAS");
+  // También se compara contra el hash falso, para que tarde lo mismo que con una cuenta con contraseña (D-15)
+  assert.equal(typeof sistema._hashFalso, "string");
 });
 
 test("el perfil devuelve los datos del usuario que hace la petición", async () => {
