@@ -95,6 +95,13 @@ test("[error] contraseña incorrecta y usuario inexistente dan el mismo error", 
   await sistema.confirmarUsuario("pepe@test.es");
   await esperarError(sistema.iniciarSesion({ email: "pepe@test.es", password: "otraClave99" }), "CREDENCIALES_INVALIDAS");
   await esperarError(sistema.iniciarSesion({ email: "nadie@test.es", password: CLAVE }), "CREDENCIALES_INVALIDAS");
+  // El mensaje es el mismo exista o no la cuenta (D-15), pero orienta a quien no recuerda si se registró (#55)
+  const mensajes = await Promise.all([
+    sistema.iniciarSesion({ email: "nadie@test.es", password: CLAVE }).catch((e) => e.message),
+    sistema.iniciarSesion({ email: "pepe@test.es", password: "otraClave99" }).catch((e) => e.message),
+  ]);
+  assert.equal(mensajes[0], mensajes[1]);
+  assert.match(mensajes[0], /regístrate con ese email/);
 });
 
 test("[error] una cuenta pendiente con contraseña incorrecta no revela que está pendiente", async () => {
@@ -112,6 +119,8 @@ test("[error] un usuario eliminado no puede volver a iniciar sesión", async () 
 test("[error] un usuario sin contraseña (por ejemplo, de OAuth) no entra por el login local", async () => {
   await cad.insertarUsuario({ email: "google@test.es", nombre: "G", rol: "usuario", confirmada: true });
   await esperarError(sistema.iniciarSesion({ email: "google@test.es", password: CLAVE }), "CREDENCIALES_INVALIDAS");
+  // También se compara contra el hash falso, para que tarde lo mismo que con una cuenta con contraseña (D-15)
+  assert.equal(typeof sistema._hashFalso, "string");
 });
 
 test("el perfil devuelve los datos del usuario que hace la petición", async () => {

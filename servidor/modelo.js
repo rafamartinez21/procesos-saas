@@ -230,13 +230,19 @@ function Sistema(cad, opciones = {}) {
   // contraseña es correcta.
   this.iniciarSesion = async function ({ email, password } = {}) {
     const usuario = await this.cad.buscarUsuario(normalizarEmail(email));
-    // Si no existe se verifica contra un hash falso para que tarde lo mismo.
-    if (!usuario && !this._hashFalso) {
-      this._hashFalso = await hashContrasena("hash-falso-para-igualar-tiempos");
+    // Si no existe, o es una cuenta de Google sin contraseña (sin hash), se verifica contra un
+    // hash falso para que tarde lo mismo. Su contraseña es aleatoria y, aunque alguien acertara,
+    // sin hash propio el inicio de sesión falla igual.
+    const hashGuardado = usuario && usuario.hash;
+    if (!hashGuardado && !this._hashFalso) {
+      this._hashFalso = await hashContrasena(crypto.randomBytes(32).toString("hex"));
     }
-    const correcta = await verificarContrasena(password, usuario ? usuario.hash : this._hashFalso);
-    if (!usuario || !correcta) {
-      throw new ErrorNegocio("CREDENCIALES_INVALIDAS", "Email o contraseña incorrectos");
+    const correcta = await verificarContrasena(password, hashGuardado || this._hashFalso);
+    if (!hashGuardado || !correcta) {
+      throw new ErrorNegocio(
+        "CREDENCIALES_INVALIDAS",
+        "Email o contraseña incorrectos. Si no recuerdas si tienes cuenta, regístrate con ese email: si ya está en uso, te lo diremos.",
+      );
     }
     if (!usuario.confirmada) {
       throw new ErrorNegocio("CUENTA_PENDIENTE", "Tu cuenta está pendiente de confirmar");

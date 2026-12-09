@@ -95,7 +95,7 @@ timestamp: 2026-10-28
 
 - **Qué se decidió:** el inicio de sesión devuelve `CREDENCIALES_INVALIDAS` en los dos casos. Si el usuario no existe, verifica contra un hash falso.
 - **Por qué:** según el comentario de `iniciarSesion` en [servidor/modelo.js](../servidor/modelo.js), para no revelar qué emails están registrados.
-- **Estado:** vigente.
+- **Estado:** vigente. Revisada el 2026-12-07 por la issue #55 (Elena), que pedía decir «no existe ninguna cuenta con ese correo». Se mantiene el mismo mensaje en los dos casos, porque si no el inicio de sesión serviría para comprobar uno a uno qué correos están registrados, y además va contra el hash falso que iguala los tiempos. Lo que sí se cambió es el texto: ahora orienta a quien no recuerda si se registró a probar el registro, que ya avisa si el email está en uso (`EMAIL_EN_USO`). El registro sí revela que un email existe; queda anotado como límite conocido. En la revisión del PR #56, AAGS21 vio que con una cuenta de Google (sin contraseña) el login respondía al instante, sin pasar por scrypt; ahora también se compara contra el hash falso, cuya contraseña es aleatoria, y una cuenta sin hash propio nunca entra por contraseña.
 
 ## D-16 Brevo para enviar el correo de confirmación
 

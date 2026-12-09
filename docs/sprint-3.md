@@ -126,4 +126,4 @@ Cierre del sprint: 07/12/2026.
 - **Acciones para el siguiente sprint:**
   - cargar los PBI en Donetonic al planificar y apuntar las horas reales al cerrar cada uno;
   - dejar abiertos 48 horas, con la etiqueta `se-busca-revisión`, todos los pull requests que no sean urgentes.
-- **Cifras:** 12 de 12 PBI hechos (RF-26 a RF-37); 18 pull requests integrados durante el sprint (#34 a #47, #49 y #52 a #54) y el #56 abierto en revisión; 331 pruebas; etiquetas `hito-9` a `hito-12`.
+- **Cifras:** 12 de 12 PBI hechos (RF-26 a RF-37); 18 pull requests integrados durante el sprint (#34 a #47, #49 y #52 a #54) y el #56, abierto al cierre, integrado el 09/12 tras la revisión de AAGS21; 331 pruebas; etiquetas `hito-9` a `hito-12`.

@@ -4,7 +4,8 @@ Fechas en UTC: integración de los pull requests según `gh pr list` (`mergedAt`
 
 | Fecha | Evento | Enlace |
 |---|---|---|
-| 2026-12-07 | Cierre del Sprint 3: retrospectiva y README al día | [PR #57](https://github.com/rafamartinez21/procesos-saas/pull/57) |
+| 2026-12-09 | Cierre del Sprint 3: retrospectiva y README al día (revisado por AAGS21) | [PR #57](https://github.com/rafamartinez21/procesos-saas/pull/57) |
+| 2026-12-09 | Mensaje de credenciales incorrectas que orienta a quien no recuerda si se registró (issue #55 de Elena), y cuentas de Google por el hash falso tras la review de AAGS21; D-15 revisada | [PR #56](https://github.com/rafamartinez21/procesos-saas/pull/56) |
 | 2026-12-02 | Cabeceras de seguridad y sin `X-Powered-By`, aportación de Ana (anitathecheetah) tras la review; D-36 | [PR #52](https://github.com/rafamartinez21/procesos-saas/pull/52) |
 | 2026-11-25 | OKF: cierre del Sprint 2 con la revisión contra el tutorial (hito 13) y cifras al día (330 pruebas, `hito-13`) | [PR #53](https://github.com/rafamartinez21/procesos-saas/pull/53) |
 | 2026-11-17 | RF-02: envío real del correo de confirmación comprobado en producción | [PR #47](https://github.com/rafamartinez21/procesos-saas/pull/47) |
