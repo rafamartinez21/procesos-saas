@@ -509,6 +509,22 @@ test("RF-33: si nadie busca, el jugador queda en la cola", () => {
   assert.equal(s.partidaDe("ana@test.es"), null);
 });
 
+test("RF-33 y RF-23: para mirar un combate hay que cancelar antes la búsqueda de rival", () => {
+  const { s, reloj } = duelo();
+  s.buscarRival(eva, 1000);
+  reloj.t = 12000;
+  const busqueda = s.busquedaDe(eva.email);
+
+  esperarError(() => s.observar("R1", eva), "BUSCANDO_RIVAL");
+  assert.deepEqual(s.busquedaDe(eva.email), busqueda);
+  assert.equal(s.observandoDe(eva.email), null);
+  assert.equal(s.obtener("R1").espectadores, 0);
+
+  s.cancelarBusqueda(eva.email);
+  assert.equal(s.observar("R1", eva).vista.espectadores, 1);
+  esperarError(() => s.buscarRival(eva, 1000), "YA_EN_PARTIDA");
+});
+
 test("RF-33: dos jugadores de ELO parecido se emparejan al momento y empieza la elección de equipo", () => {
   const { s } = salasConReloj();
   s.buscarRival(ana, 1000);

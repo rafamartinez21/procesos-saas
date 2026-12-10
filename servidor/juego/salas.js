@@ -109,11 +109,15 @@ function Salas({
     return p;
   };
 
+  const exigirFueraDeCola = (email) => {
+    if (cola.has(email)) throw new ErrorNegocio("BUSCANDO_RIVAL", "Estás buscando rival; cancela la búsqueda antes");
+  };
+
   const exigirLibre = (email) => {
     if (buscarDe(email) || observando.has(email)) {
       throw new ErrorNegocio("YA_EN_PARTIDA", "Ya estás en una partida; abandónala antes de entrar en otra");
     }
-    if (cola.has(email)) throw new ErrorNegocio("BUSCANDO_RIVAL", "Estás buscando rival; cancela la búsqueda antes");
+    exigirFueraDeCola(email);
   };
 
   // Vista pública de la partida del jugador, o null.
@@ -501,6 +505,7 @@ function Salas({
       throw new ErrorNegocio("YA_EN_PARTIDA", "Juegas en esta partida");
     }
     if (buscarDe(j.email)) throw new ErrorNegocio("YA_EN_PARTIDA", "Sal de tu partida antes de mirar otra");
+    exigirFueraDeCola(j.email);
     if (!partida.combate) throw new ErrorNegocio("PARTIDA_SIN_COMBATE", "Esa partida aún no ha empezado");
     if (observando.has(j.email)) this.dejarDeObservar(j.email);
     partida.espectadores = partida.espectadores || new Map();
