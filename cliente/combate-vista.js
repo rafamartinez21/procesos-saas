@@ -187,7 +187,7 @@ function selectorAspecto(c, actual, acciones) {
   );
 }
 
-function pantallaSeleccion(vista, catalogo, acciones, seleccion, filtro, reloj = null, aspectos = {}) {
+function pantallaSeleccion(vista, catalogo, acciones, seleccion, filtro, reloj = null, aspectos = {}, equipoCargado = false) {
   const porId = new Map(catalogo.map((c) => [c.id, c]));
   if (vista.yo.eleccionHecha) {
     return el(
@@ -249,7 +249,8 @@ function pantallaSeleccion(vista, catalogo, acciones, seleccion, filtro, reloj =
       { class: "bandeja" },
       reloj ? reloj.nodo : null,
       el("div", { class: "ranuras" }, ...ranuras),
-      el("span", { class: "texto-bandeja" }, lleno ? "La número 1 sale a combatir. Debajo de cada una eliges su aspecto." : `Elige ${3 - seleccion.length} más.`),
+      el("span", { class: "texto-bandeja" }, (equipoCargado ? "Equipo anterior cargado. " : "") + (lleno ? "La número 1 sale a combatir. Debajo de cada una eliges su aspecto." : `Elige ${3 - seleccion.length} más.`)),
+      seleccion.length ? el("button", { type: "button", class: "secundario", onclick: () => acciones.vaciarSeleccion() }, "Vaciar") : null,
       el("button", { type: "button", disabled: !lleno, onclick: () => acciones.confirmarEquipo() }, "¡Al combate!")
     )
   );
@@ -383,7 +384,7 @@ const firmaDe = (v) => `${v.fase}|${v.turno}|${JSON.stringify(v.eventos)}`;
 
 // Controlador del combate de un jugador: mantiene la arena entre redibujados para que
 // las animaciones no se corten, y reproduce cada turno nuevo antes de mostrar los botones.
-//   contexto(): { catalogo, seleccion, filtro } para la elección de equipo.
+//   contexto(): { catalogo, seleccion, filtro, aspectos, equipoCargado } para la elección de equipo.
 export function crearControladorCombate({ acciones, contexto }) {
   const nodo = el("div", { class: "combate" });
   const zonaControles = el("div", { class: "zona-controles" });
@@ -426,8 +427,8 @@ export function crearControladorCombate({ acciones, contexto }) {
     if (v.fase === "seleccion") {
       arena = null;
       firmaMostrada = null;
-      const { catalogo, seleccion, filtro, aspectos } = contexto();
-      nodo.replaceChildren(pantallaSeleccion(v, catalogo, acciones, seleccion, filtro, reloj, aspectos));
+      const { catalogo, seleccion, filtro, aspectos, equipoCargado } = contexto();
+      nodo.replaceChildren(pantallaSeleccion(v, catalogo, acciones, seleccion, filtro, reloj, aspectos, equipoCargado));
       return;
     }
     // Si alguien abandonó antes de elegir equipos, solo hay resultado.

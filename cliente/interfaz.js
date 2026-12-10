@@ -13,6 +13,7 @@ import { el } from "./dom.js";
 import { crearControladorCombate, crearControladorEspectador } from "./combate-vista.js";
 import { panelProgreso } from "./progreso-vista.js";
 import { retrato, emblema } from "./retratos.js";
+import { leerEquipo, guardarEquipo, equipoDisponible } from "./equipo-recordado.js";
 
 const raiz = document.getElementById("app");
 const zonaMensaje = document.getElementById("mensaje");
@@ -356,18 +357,20 @@ async function pantallaPrincipal(usuario) {
 // jugadores se insertan con textContent (función el), nunca con innerHTML.
 
 function panelVestibulo(usuario, { alTerminarCombate = () => {}, alCambiarModo = () => {} } = {}) {
-  const estado = { lista: [], enCurso: [], partida: null, combate: null, mirando: null, busqueda: null, conectado: false, catalogo: [], seleccion: [], filtro: null, aspectos: leerAspectos(), chat: [] };
+  const estado = { lista: [], enCurso: [], partida: null, combate: null, mirando: null, busqueda: null, conectado: false, catalogo: [], seleccion: [], equipoCargado: false, filtro: null, aspectos: leerAspectos(), chat: [] };
   const zona = el("div", { class: "vestibulo" });
   // Controladores de la arena (RF-28): viven mientras dura el combate o mientras se mira
   // una partida, para que redibujar el vestíbulo no corte las animaciones.
   let controlador = null;
   let espectador = null;
-  const contextoSeleccion = () => ({ catalogo: estado.catalogo, seleccion: estado.seleccion, filtro: estado.filtro, aspectos: estado.aspectos });
+  const contextoSeleccion = () => ({ catalogo: estado.catalogo, seleccion: estado.seleccion, filtro: estado.filtro, aspectos: estado.aspectos, equipoCargado: estado.equipoCargado });
   const nombre = usuario.nombre || usuario.email.split("@")[0];
 
   // El catálogo de criaturas solo hace falta para elegir equipo; se pide una vez.
   ClienteApi.criaturas().then((c) => {
     estado.catalogo = c;
+    // Si el equipo recordado se cargó antes que el catálogo, se quitan las que ya no existan.
+    if (estado.seleccion.length) estado.seleccion = equipoDisponible(estado.seleccion, c);
     dibujar();
   }, mostrarError);
 
@@ -384,6 +387,12 @@ function panelVestibulo(usuario, { alTerminarCombate = () => {}, alCambiarModo =
       const i = estado.seleccion.indexOf(id);
       if (i >= 0) estado.seleccion.splice(i, 1);
       else if (estado.seleccion.length < 3) estado.seleccion.push(id);
+      estado.equipoCargado = false;
+      dibujar();
+    },
+    vaciarSeleccion: () => {
+      estado.seleccion = [];
+      estado.equipoCargado = false;
       dibujar();
     },
     filtrar: (elemento) => {
@@ -396,7 +405,12 @@ function panelVestibulo(usuario, { alTerminarCombate = () => {}, alCambiarModo =
       guardarAspectos(estado.aspectos);
       dibujar();
     },
-    confirmarEquipo: () => enCombate(() => ClienteJuego.elegirEquipo(estado.seleccion, estado.seleccion.map((id) => estado.aspectos[id] || "normal"))),
+    confirmarEquipo: () =>
+      enCombate(async () => {
+        const equipo = [...estado.seleccion];
+        await ClienteJuego.elegirEquipo(equipo, equipo.map((id) => estado.aspectos[id] || "normal"));
+        guardarEquipo(equipo); // solo si el servidor lo ha aceptado (#59)
+      }),
     atacar: (movimiento) => enCombate(() => ClienteJuego.atacar(movimiento)),
     cambiar: (indice) => enCombate(() => ClienteJuego.cambiar(indice)),
     salir: () => ejecutar(() => ClienteJuego.abandonar()),
@@ -724,8 +738,18 @@ function panelVestibulo(usuario, { alTerminarCombate = () => {}, alCambiarModo =
     alCambiarCombate: (v) => {
       // Al terminar, el servidor guarda el resultado y actualiza el ELO: se recarga el progreso.
       if (v.fase === "terminada" && (!estado.combate || estado.combate.fase !== "terminada")) setTimeout(alTerminarCombate, 800);
+      // Al empezar a elegir equipo (también en la revancha) se propone el último que se usó (#59).
+      const empiezaSeleccion = v.fase === "seleccion" && (!estado.combate || estado.combate.fase !== "seleccion");
+      if (empiezaSeleccion && !v.yo.eleccionHecha && !estado.seleccion.length) {
+        const recordado = leerEquipo();
+        estado.seleccion = estado.catalogo.length ? equipoDisponible(recordado, estado.catalogo) : recordado;
+        estado.equipoCargado = estado.seleccion.length > 0;
+      }
       estado.combate = v;
-      if (v.fase !== "seleccion") estado.seleccion = [];
+      if (v.fase !== "seleccion") {
+        estado.seleccion = [];
+        estado.equipoCargado = false;
+      }
       if (!controlador) controlador = crearControladorCombate({ acciones: accionesCombate, contexto: contextoSeleccion });
       controlador.actualizar(v);
       dibujar();
